@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compound Interest Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f5f5f5; color: #333; margin: 0; padding: 0; }
+        header { background-color: #004d99; color: white; padding: 1rem; text-align: center; }
+        main { max-width: 600px; margin: 2rem auto; padding: 1rem; background-color: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        label { display: block; margin-top: 1rem; }
+        input { width: 100%; padding: 0.5rem; margin-top: 0.5rem; box-sizing: border-box; }
+        button { margin-top: 1rem; padding: 0.6rem 1rem; background-color: #004d99; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #003366; }
+        #result { margin-top: 1rem; font-weight: bold; }
+        a { color: #004d99; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Compound Interest Calculator</h1>
+    </header>
+    <main>
+        <form id="ci-form">
+            <label for="principal">Principal Amount (₹):</label>
+            <input type="number" id="principal" required step="0.01" min="0">
+
+            <label for="rate">Annual Interest Rate (%):</label>
+            <input type="number" id="rate" required step="0.01" min="0">
+
+            <label for="n">Times Compounded Per Year:</label>
+            <input type="number" id="n" required step="1" min="1">
+
+            <label for="time">Time (years):</label>
+            <input type="number" id="time" required step="0.01" min="0">
+
+            <button type="submit">Calculate</button>
+        </form>
+        <div id="result"></div>
+        <p><a href="index.html">← Back to home</a></p>
+    </main>
+    <script>
+        document.getElementById('ci-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const principal = parseFloat(document.getElementById('principal').value);
+            const rate = parseFloat(document.getElementById('rate').value);
+            const times_compounded = parseInt(document.getElementById('n').value, 10);
+            const time = parseFloat(document.getElementById('time').value);
+            fetch('/calculate_compound_interest', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ principal, rate, times_compounded, time })
+            }).then(res => res.json())
+              .then(data => {
+                if (data.error) {
+                    document.getElementById('result').textContent = 'Error: ' + data.error;
+                } else {
+                    document.getElementById('result').innerHTML =
+                        'Future Value: ₹' + data.future_value.toFixed(2) + '<br>Interest Earned: ₹' + data.interest.toFixed(2);
+                }
+              })
+              .catch(err => {
+                document.getElementById('result').textContent = 'An error occurred';
+                console.error(err);
+              });
+        });
+    </script>
+</body>
+</html>

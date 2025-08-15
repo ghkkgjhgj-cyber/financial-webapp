@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price‑to‑Earnings Ratio Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f5f5f5; color: #333; margin: 0; padding: 0; }
+        header { background-color: #004d99; color: white; padding: 1rem; text-align: center; }
+        main { max-width: 600px; margin: 2rem auto; padding: 1rem; background-color: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        label { display: block; margin-top: 1rem; }
+        input { width: 100%; padding: 0.5rem; margin-top: 0.5rem; box-sizing: border-box; }
+        button { margin-top: 1rem; padding: 0.6rem 1rem; background-color: #004d99; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #003366; }
+        #result { margin-top: 1rem; font-weight: bold; }
+        a { color: #004d99; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .section-heading { font-size: 1.1rem; margin-top: 1.5rem; font-weight: bold; }
+        .note { font-size: 0.9rem; color: #666; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>P/E Ratio Calculator</h1>
+    </header>
+    <main>
+        <p>This calculator supports two methods for calculating the price‑to‑earnings ratio. You can either provide the price per share and earnings per share, or the market capitalization and total net earnings. If both sets are provided, the price per share / EPS calculation is used.</p>
+        <form id="pe-form">
+            <div class="section-heading">Method 1: Price per Share / Earnings per Share</div>
+            <label for="price_per_share">Price per Share (₹):</label>
+            <input type="number" id="price_per_share" step="0.01" min="0">
+
+            <label for="earnings_per_share">Earnings per Share (₹):</label>
+            <input type="number" id="earnings_per_share" step="0.01">
+
+            <div class="section-heading">Method 2: Market Capitalization / Total Net Earnings</div>
+            <label for="market_capitalization">Market Capitalization (₹):</label>
+            <input type="number" id="market_capitalization" step="0.01" min="0">
+
+            <label for="total_net_earnings">Total Net Earnings (₹):</label>
+            <input type="number" id="total_net_earnings" step="0.01">
+
+            <button type="submit">Calculate</button>
+        </form>
+        <div id="result"></div>
+        <p><a href="index.html">← Back to home</a></p>
+    </main>
+    <script>
+        document.getElementById('pe-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            // Grab values; may be empty strings if not provided
+            const price_per_share = document.getElementById('price_per_share').value;
+            const earnings_per_share = document.getElementById('earnings_per_share').value;
+            const market_capitalization = document.getElementById('market_capitalization').value;
+            const total_net_earnings = document.getElementById('total_net_earnings').value;
+            // Build payload: include properties only if filled
+            const payload = {};
+            if (price_per_share !== '') payload.price_per_share = parseFloat(price_per_share);
+            if (earnings_per_share !== '') payload.earnings_per_share = parseFloat(earnings_per_share);
+            if (market_capitalization !== '') payload.market_capitalization = parseFloat(market_capitalization);
+            if (total_net_earnings !== '') payload.total_net_earnings = parseFloat(total_net_earnings);
+            fetch('/calculate_pe_ratio', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(res => res.json())
+              .then(data => {
+                if (data.error) {
+                    document.getElementById('result').textContent = 'Error: ' + data.error;
+                } else {
+                    document.getElementById('result').innerHTML = 'P/E Ratio: ' + data.pe_ratio.toFixed(4);
+                }
+              })
+              .catch(err => {
+                document.getElementById('result').textContent = 'An error occurred';
+                console.error(err);
+              });
+        });
+    </script>
+</body>
+</html>
